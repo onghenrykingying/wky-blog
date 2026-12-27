@@ -29,6 +29,17 @@ h1{margin:0;font-size:17px;line-height:var(--row);font-weight:600;color:var(--in
 .body p,.body ol,.body ul{margin:0 0 var(--row)}
 .body ol,.body ul{padding-left:24px}
 .body h2,.body h3,.body h4{margin:calc(var(--row)*1.5) 0 var(--row);font-size:17px;line-height:var(--row);font-weight:600;color:var(--ink)}
+.body h2{scroll-margin-top:30px}
+.body h3{margin-top:var(--row);margin-bottom:calc(var(--row)/2);font-weight:500}
+.body h4{margin-top:var(--row);margin-bottom:calc(var(--row)/2);font-weight:500;color:var(--muted)}
+.body h2+h3{margin-top:0}
+.body .table{margin:0 0 var(--row);overflow-x:auto}
+.body table{width:100%;border-collapse:collapse;font-size:16px;line-height:26px}
+.body th,.body td{padding:8px 16px 8px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.body th{font-weight:600;color:var(--ink)}
+.body figure{margin:0 0 var(--row)}
+.body figcaption{margin-top:8px;font:italic 400 16px/24px var(--serif);color:var(--muted)}
+.body :lang(zh) figcaption,.body:lang(zh) figcaption{font-style:normal;font-family:var(--sans);font-size:14px}
 .body em{font-family:var(--serif);font-size:1.06em}
 .body:lang(zh) em{font-style:normal}
 .body strong{font-weight:600;color:var(--ink)}

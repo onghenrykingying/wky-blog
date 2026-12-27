@@ -5,7 +5,7 @@ about.md     the About page
 images/      cover photos and pictures used in posts
 assets/      styles and the podcast script
 """
-import datetime, html, os, re, shutil, struct, sys, urllib.request
+import datetime, email.utils, html, json, os, re, shutil, struct, sys, urllib.request
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
@@ -13,7 +13,8 @@ from pathlib import Path
 NAME = 'W KY'
 FEED = 'https://rss.buzzsprout.com/1255436.rss'
 SHOW = 'https://www.buzzsprout.com/1255436'
-SITE = os.environ.get('SITE_URL', '').rstrip('/')
+SITE = re.sub(r'^http:', 'https:', os.environ.get('SITE_URL') or 'https://np0816wwry.com').rstrip('/')
+TAGLINE = 'Writing and podcast by W KY.'
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / '_site'
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
@@ -25,6 +26,9 @@ esc = html.escape
 # ---------- text files -> HTML (a small, predictable subset of Markdown) ----------
 
 URL = r'https?://[^\s<>"「」『』（）《》，。、；！？\u3000]+'
+
+
+FIGURE = r'!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)'
 
 
 def link(url, text):
@@ -68,11 +72,21 @@ def markdown(source, up):
             continue
         if heading:
             level = max(2, min(4, len(heading.group(1))))
-            out.append(f'<h{level}>{inline(heading.group(2), up)}</h{level}>')
+            anchor = re.sub(r'[^\w]+', '-', re.sub(r'[*`\\]|\]\([^)]*\)', '', heading.group(2)).lower()).strip('-')
+            out.append(f'<h{level} id="{esc(anchor)}">{inline(heading.group(2), up)}</h{level}>')
             if lines[1:]:
                 out.append(f'<p>{inline(chr(10).join(lines[1:]), up)}</p>')
+        elif re.fullmatch(FIGURE, block):
+            alt, name, caption = re.fullmatch(FIGURE, block).groups()
+            picture = image(name, up, alt)
+            if picture:
+                out.append(f'<figure>{picture}' + (f'<figcaption>{inline(caption, up)}</figcaption>' if caption else '') + '</figure>')
         elif re.fullmatch(r'-{3,}|\*{3,}', block):
             out.append('<hr>')
+        elif len(lines) > 1 and lines[0].startswith('|') and re.fullmatch(r'\|?[\s:|-]*-[\s:|-]*', lines[1]):
+            cells = [[inline(x.strip(), up) for x in line.strip('|').split('|')] for line in lines[:1] + lines[2:]]
+            out.append('<div class="table"><table><thead><tr>' + ''.join(f'<th scope="col">{x}</th>' for x in cells[0]) + '</tr></thead><tbody>'
+                       + ''.join('<tr>' + ''.join(f'<td>{x}</td>' for x in r) + '</tr>' for r in cells[1:]) + '</tbody></table></div>')
         elif all(re.match(r'[-*] +', x) for x in lines):
             out.append('<ul>' + ''.join(f'<li>{inline(x[2:].strip(), up)}</li>' for x in lines) + '</ul>')
         elif all(re.match(r'\d+[.)] +', x) for x in lines):
@@ -129,19 +143,44 @@ def warn(message):
 
 # ---------- pages ----------
 
-def page(title, active, main, depth, description='', cover='', lang='en', path='', script=''):
-    up = '../' * depth or './'
+def absolute(name):
+    return f'{SITE}/images/{urllib.request.quote(name)}'
+
+
+def person():
+    return {'@type': 'Person', '@id': f'{SITE}/about/#person', 'name': NAME, 'url': f'{SITE}/about/'}
+
+
+def page(title, active, main, depth, description='', cover='', cover_alt='', lang='en', path='', script='',
+         schema=(), article=None, up=None, target=None):
+    up = up or '../' * depth or './'
     menu = ''.join(
         f'<a href="{up}{href}"{" class=on aria-current=page" if label == active else ""}>{label}</a>'
         for label, href in (('writing', ''), ('podcast', 'podcast/'), ('about', 'about/')))
-    head = f'<meta name="description" content="{esc(description)}">' if description else ''
-    head += f'<meta property="og:title" content="{esc(title)}"><meta property="og:type" content="website">'
+    url = f'{SITE}/{urllib.request.quote(path)}'
+    tags = [('og:site_name', NAME), ('og:title', title), ('og:type', 'article' if article else 'website'), ('og:url', url),
+            ('og:locale', 'zh_HK' if lang.startswith('zh') else 'en_US')]
     if description:
-        head += f'<meta property="og:description" content="{esc(description)}">'
-    if SITE:
-        head += f'<link rel="canonical" href="{SITE}/{path}"><meta property="og:url" content="{SITE}/{path}">'
-        if cover:
-            head += f'<meta property="og:image" content="{SITE}/images/{esc(urllib.request.quote(cover))}">'
+        tags.append(('og:description', description))
+    if cover:
+        tags.append(('og:image', absolute(cover)))
+        dims = size(ROOT / 'images' / cover)
+        if dims:
+            tags += [('og:image:width', str(dims[0])), ('og:image:height', str(dims[1]))]
+        if cover_alt:
+            tags.append(('og:image:alt', cover_alt))
+    tags += article or []
+    head = f'<meta name="description" content="{esc(description)}">' if description else ''
+    if target:  # the "not found" page
+        head += '<meta name="robots" content="noindex">'
+    else:
+        head += f'<link rel="canonical" href="{esc(url)}">'
+        head += ''.join(f'<meta property="{key}" content="{esc(value)}">' for key, value in tags)
+        head += f'<meta name="twitter:card" content="{"summary_large_image" if cover else "summary"}">'
+    head += f'<link rel="alternate" type="application/rss+xml" title="{NAME}" href="{SITE}/feed.xml">'
+    if schema:
+        data = json.dumps({'@context': 'https://schema.org', '@graph': list(schema)}, ensure_ascii=False)
+        head += '<script type="application/ld+json">' + data.replace('<', '\\u003c') + '</script>'
     # When the browser crossfades between pages, skip the page's own fade so it does not play twice.
     head += ('<script>addEventListener("pagereveal",function(e){if(e.viewTransition)'
              'document.documentElement.classList.add("vt")})</script>')
@@ -150,7 +189,7 @@ def page(title, active, main, depth, description='', cover='', lang='en', path='
             f'<link rel="stylesheet" href="{up}assets/style.css">{script}</head>\n<body><div class="wrap">'
             f'<nav class="menu"><div class="menu-in"><a class="name" href="{up}">{NAME}</a>{menu}</div></nav>\n'
             f'<main class="page"><div class="col">{main}</div></main></div></body></html>\n')
-    target = OUT / path / 'index.html'
+    target = OUT / (target or f'{path}index.html')
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(text, encoding='utf8')
 
@@ -183,8 +222,17 @@ def load_posts():
             problems.append(f'posts/{path.name}: the date line should look like  date: 2026-12-27')
             continue
         slug = re.sub(r'[\s/?#%&]+', '-', path.stem).strip('-')
-        posts.append(dict(slug=slug, title=info.get('title') or path.stem, date=date, body=body,
-                          cover=re.sub(r'^/?(images/)?', '', info.get('cover', '')), description=info.get('description', '')))
+        nums = re.findall(r'\d+', info.get('updated', ''))
+        try:
+            updated = max(date, datetime.date(*map(int, nums[:3]))) if nums else date
+        except (ValueError, TypeError):
+            problems.append(f'posts/{path.name}: the updated line should look like  updated: 2026-12-27')
+            continue
+        title = info.get('title') or path.stem
+        posts.append(dict(slug=slug, title=title, seo_title=info.get('seo_title') or f'{title} | {NAME}', date=date, updated=updated,
+                          body=body, description=info.get('description', ''), cover_alt=info.get('cover_alt', ''),
+                          cover=re.sub(r'^/?(images/)?', '', info.get('cover', '')),
+                          tags=[t.strip() for t in re.split(r'[,，、]', info.get('tags', '')) if t.strip()]))
     if problems:
         sys.exit('\n'.join('::error::' + p for p in problems))
     return sorted(posts, key=lambda p: (p['date'], p['slug']), reverse=True)
@@ -245,6 +293,14 @@ def load_episodes():
     return (channel.findtext('title') or 'Podcast').strip(), episodes
 
 
+def long_date(date):
+    return f'{date:%B} {date.day}, {date.year}'
+
+
+def stamp(date):
+    return f'{date.isoformat()}T09:00:00+08:00'
+
+
 def row(title, date):
     return (f'<span class="t"><i>{esc(title)}</i></span>'
             f'<time class="d" datetime="{date.isoformat()}">{date.strftime("%Y.%m.%d")}</time>')
@@ -257,19 +313,38 @@ def main():
     shutil.copytree(ROOT / 'images', OUT / 'images', ignore=shutil.ignore_patterns('.*'))
 
     posts = load_posts()
+    site = {'@type': 'WebSite', '@id': f'{SITE}/#website', 'url': f'{SITE}/', 'name': NAME, 'description': TAGLINE,
+            'publisher': {'@id': person()['@id']}}
     page(f'{NAME} | Writing', 'writing',
          ''.join(f'<a class="row" href="./blog-posts/{esc(urllib.request.quote(p["slug"]))}/">{row(p["title"], p["date"])}</a>' for p in posts),
-         0, description=f'Writing by {NAME}.')
+         0, description=TAGLINE, schema=[site, person()])
     for p in posts:
         up = '../../'
-        date = f'{p["date"]:%B} {p["date"].day}, {p["date"].year}'
+        path = f'blog-posts/{p["slug"]}/'
+        url = f'{SITE}/{urllib.request.quote(path)}'
         lang = language(p['body'])
-        cover = image(p['cover'], up, cls='cover') if p['cover'] else ''
-        page(f'{p["title"]} | {NAME}', 'writing',
-             f'<article><h1>{esc(p["title"])}</h1><p class="meta"><time datetime="{p["date"].isoformat()}">{date}</time></p>{cover}'
+        cover = image(p['cover'], up, p['cover_alt'], cls='cover') if p['cover'] else ''
+        name = p['cover'] if cover else ''
+        revised = f' · updated {long_date(p["updated"])}' if p['updated'] != p['date'] else ''
+        posting = {'@type': 'BlogPosting', '@id': f'{url}#post', 'mainEntityOfPage': url, 'url': url, 'headline': p['title'],
+                   'datePublished': stamp(p['date']), 'dateModified': stamp(p['updated']), 'inLanguage': lang,
+                   'author': person(), 'publisher': {'@id': person()['@id']}, 'isPartOf': {'@id': f'{SITE}/#website'}}
+        if p['description']:
+            posting['description'] = p['description']
+        if name:
+            posting['image'] = absolute(name)
+        if p['tags']:
+            posting['keywords'] = p['tags']
+        crumbs = {'@type': 'BreadcrumbList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': 1, 'name': 'Writing', 'item': f'{SITE}/'},
+            {'@type': 'ListItem', 'position': 2, 'name': p['title'], 'item': url}]}
+        page(p['seo_title'], 'writing',
+             f'<article><h1>{esc(p["title"])}</h1><p class="meta"><time datetime="{p["date"].isoformat()}">{long_date(p["date"])}</time>{revised}</p>{cover}'
              f'<div class="body" lang="{lang}">{markdown(p["body"], up)}</div></article>'
              f'<a class="back" href="{up}">← all writing</a>',
-             2, description=p['description'], cover=p['cover'] if cover else '', lang=lang, path=f'blog-posts/{p["slug"]}/')
+             2, description=p['description'], cover=name, cover_alt=p['cover_alt'], lang=lang, path=path, schema=[posting, crumbs],
+             article=[('article:published_time', stamp(p['date'])), ('article:modified_time', stamp(p['updated']))]
+                     + [('article:tag', tag) for tag in p['tags']])
 
     show, episodes = load_episodes()
     items = ''.join(
@@ -279,12 +354,35 @@ def main():
     page(f'{NAME} | Podcast', 'podcast',
          f'<h1>{esc(show)}</h1><p class="meta">podcast</p><div id="episodes" data-feed="{FEED}">{items}</div>'
          f'<p class="more"><a class="back" href="{SHOW}">Buzzsprout ↗</a><a class="back" href="{SHOW}/fan_mail/new">send a message ↗</a></p>',
-         1, description=show, lang='zh-HK', path='podcast/', script='<script src="../assets/podcast.js" defer></script>')
+         1, description=f'{show}: every episode, with show notes.', lang='zh-HK', path='podcast/',
+         schema=[{'@type': 'PodcastSeries', '@id': f'{SITE}/podcast/#show', 'name': show, 'url': f'{SITE}/podcast/', 'webFeed': FEED,
+                  'author': person(), 'inLanguage': 'zh-HK'}],
+         script='<script src="../assets/podcast.js" defer></script>')
 
     info, body = read(ROOT / 'about.md')
     page(f'{NAME} | About', 'about',
          f'<h1>{esc(info.get("title", "About"))}</h1><p class="meta">{esc(info.get("subtitle", ""))}</p><div class="body">{markdown(body, "../")}</div>',
-         1, description=info.get('subtitle', ''), path='about/')
+         1, description=f'About {NAME}. {info.get("subtitle", "")}'.strip(), path='about/',
+         schema=[{'@type': 'ProfilePage', 'url': f'{SITE}/about/', 'mainEntity': person()}])
+    page(f'Page not found | {NAME}', '', '<h1>Page not found</h1><p class="meta">This page has moved or never existed.</p>'
+         '<a class="back" href="/">← all writing</a>', 0, up='/', target='404.html')
+
+    # For search engines and feed readers
+    newest = max((p['updated'] for p in posts), default=datetime.date.today()).isoformat()
+    urls = [('', newest), ('podcast/', ''), ('about/', '')] + [(f'blog-posts/{p["slug"]}/', p['updated'].isoformat()) for p in posts]
+    (OUT / 'sitemap.xml').write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + ''.join(f'<url><loc>{SITE}/{esc(urllib.request.quote(u))}</loc>' + (f'<lastmod>{d}</lastmod>' if d else '') + '</url>\n' for u, d in urls)
+        + '</urlset>\n', encoding='utf8')
+    (OUT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n', encoding='utf8')
+    items = ''.join(
+        f'<item><title>{esc(p["title"])}</title><link>{SITE}/blog-posts/{urllib.request.quote(p["slug"])}/</link>'
+        f'<guid>{SITE}/blog-posts/{urllib.request.quote(p["slug"])}/</guid>'
+        f'<pubDate>{email.utils.format_datetime(datetime.datetime.fromisoformat(stamp(p["date"])))}</pubDate>'
+        f'<description>{esc(p["description"])}</description></item>\n' for p in posts[:20])
+    (OUT / 'feed.xml').write_text(
+        f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>{NAME}</title><link>{SITE}/</link>'
+        f'<description>{TAGLINE}</description>\n{items}</channel></rss>\n', encoding='utf8')
     print(f'{len(posts)} posts, {len(episodes)} podcast episodes')
 
 
