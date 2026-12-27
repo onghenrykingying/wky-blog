@@ -1,6 +1,6 @@
 # W KY
 
-網站：https://onghenrykingying.github.io/wky-blog/
+網站：https://np0816wwry.com
 
 ## 寫新文章
 
@@ -34,9 +34,9 @@
 
 唔使做任何嘢。Podcast 頁會直接讀取 Buzzsprout，出咗新一集就會自動顯示。
 
-## 用自己嘅 domain
+## Domain
 
-買咗 domain 之後，去 **Settings → Pages → Custom domain** 填入去，再跟 [GitHub 嘅說明](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site)喺賣 domain 嗰間公司設定 DNS。
+`np0816wwry.com` 喺 Namecheap 買，DNS 指去 GitHub Pages（四條 A record 同一條 `www` CNAME）。記住每年續期。設定喺 **Settings → Pages → Custom domain**。
 
 ## 檔案
 
