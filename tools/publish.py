@@ -2,7 +2,7 @@
 
 Works for a new post and for changes to an old one. Uploads that post, the pictures it uses, and nothing else.
 """
-import json, re, subprocess, sys, time, urllib.request
+import http.client, json, re, socket, ssl, subprocess, sys, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -18,6 +18,21 @@ def run(*args, check=True):
     if check and done.returncode:
         sys.exit(f'stopped at: {" ".join(args[:6])}\n{(done.stdout + done.stderr).strip()}')
     return done.stdout.strip()
+
+
+def fetch(scheme, path):
+    """Asks GitHub's own server for the page, so an old address remembered by this computer does not matter."""
+    host = 'np0816wwry.com'
+    link = http.client.HTTPConnection(host, timeout=10)
+    link.sock = socket.create_connection(('185.199.108.153', 443 if scheme == 'https' else 80), timeout=10)
+    try:
+        if scheme == 'https':
+            link.sock = ssl.create_default_context().wrap_socket(link.sock, server_hostname=host)
+        link.request('GET', path, headers={'User-Agent': 'Mozilla/5.0'})
+        answer = link.getresponse()
+        return answer.read().decode('utf8', 'replace') if answer.status == 200 else ''
+    finally:
+        link.close()
 
 
 def main():
@@ -57,18 +72,17 @@ def main():
             break
     if state.get('conclusion') != 'success':
         sys.exit(f'uploaded, but the site has not finished updating: {state or "no run found"}')
-    path = f'np0816wwry.com/blog-posts/{post.stem}/'
-    for attempt in range(6):
+    path = f'/blog-posts/{post.stem}/'
+    for attempt in range(8):
         for scheme in ('https', 'http'):
             try:
-                request = urllib.request.Request(f'{scheme}://{path}?v={commit[:8]}', headers={'User-Agent': 'Mozilla/5.0'})
-                page = urllib.request.urlopen(request, timeout=15).read().decode('utf8')
-            except OSError:
+                page = fetch(scheme, f'{path}?v={commit[:8]}')
+            except (OSError, http.client.HTTPException):
                 continue
             if build.esc(info['title']) in page and '"BlogPosting"' in page:
-                return print(f'live: {scheme}://{path}')
-        time.sleep(5)
-    sys.exit(f'the site updated, but https://{path} could not be confirmed yet')
+                return print(f'live: {scheme}://np0816wwry.com{path}')
+        time.sleep(4)
+    sys.exit(f'the site updated, but https://np0816wwry.com{path} could not be confirmed yet')
 
 
 if __name__ == '__main__':
