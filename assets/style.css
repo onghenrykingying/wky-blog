@@ -29,7 +29,8 @@ h1{margin:0;font-size:17px;line-height:var(--row);font-weight:600;color:var(--in
 .body p,.body ol,.body ul{margin:0 0 var(--row)}
 .body ol,.body ul{padding-left:24px}
 .body h2,.body h3,.body h4{margin:calc(var(--row)*1.5) 0 var(--row);font-size:17px;line-height:var(--row);font-weight:600;color:var(--ink)}
-.body h2{scroll-margin-top:30px}
+article h1{font-size:22px;line-height:32px;margin-bottom:2px}
+.body h2{font-size:19px;scroll-margin-top:30px}
 .body h3{margin-top:var(--row);margin-bottom:calc(var(--row)/2);font-weight:500}
 .body h4{margin-top:var(--row);margin-bottom:calc(var(--row)/2);font-weight:500;color:var(--muted)}
 .body h2+h3{margin-top:0}
