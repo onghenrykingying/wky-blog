@@ -1,0 +1,81 @@
+:root{--bg:#fcfcfc;--ink:#1e2125;--text:#424953;--muted:#6b7480;--line:#e4e6e9;--dot:#c9ced4;--row:30px;
+--sans:"Instrument Sans","PingFang HK","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+--serif:"Newsreader","Songti TC","Noto Serif TC",Georgia,serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 17px/var(--row) var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:2px solid var(--muted);outline-offset:3px;border-radius:2px}
+.wrap{display:flex;padding:60px;min-height:100vh}
+.menu{flex:none;width:129px;padding-right:52px;border-right:1px solid var(--line);text-align:right}
+.menu-in{position:sticky;top:60px;display:flex;flex-direction:column}
+.name{color:var(--ink);font-weight:600;letter-spacing:.02em}
+.menu a:not(.name){font:italic 400 18px/var(--row) var(--serif);color:var(--muted);transition:color .25s ease}
+.menu a:hover,.menu a.on{color:var(--ink)!important}
+.page{flex:1;min-width:0;padding-left:56px}
+.col{max-width:640px;animation:enter .6s ease .1s both}
+@keyframes enter{from{opacity:0;filter:blur(4px)}to{opacity:1;filter:blur(0)}}
+.row{position:relative;display:flex;align-items:flex-end;justify-content:space-between;padding:5px 0;line-height:26px;color:var(--text);transition:color .25s ease}
+.col>.row:first-child{padding-top:2px}
+.row::before{content:"";position:absolute;left:0;right:0;bottom:5px;height:26px;background:radial-gradient(circle,var(--dot) 1px,transparent 1.2px) right center/9px 9px repeat-x;transition:opacity .25s ease}
+.row .t{position:relative;max-width:calc(100% - 118px);font-weight:500}
+.row .t i{font-style:normal;background:var(--bg);padding-right:12px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.row .d{position:relative;flex:none;padding-left:12px;background:var(--bg);color:var(--muted);font-variant-numeric:tabular-nums;transition:color .25s ease}
+.row:hover,.row:hover .d{color:var(--ink)}
+.row:hover::before{opacity:.35}
+h1{margin:0;font-size:17px;line-height:var(--row);font-weight:600;color:var(--ink);text-wrap:balance}
+.meta{font:italic 400 18px/var(--row) var(--serif);color:var(--muted);margin:0 0 var(--row)}
+.cover{display:block;width:100%;height:auto;max-height:420px;object-fit:cover;border-radius:4px;margin:0 0 var(--row);background:var(--line)}
+.body p,.body ol,.body ul{margin:0 0 var(--row)}
+.body ol,.body ul{padding-left:24px}
+.body h2,.body h3,.body h4{margin:calc(var(--row)*1.5) 0 var(--row);font-size:17px;line-height:var(--row);font-weight:600;color:var(--ink)}
+.body em{font-family:var(--serif);font-size:1.06em}
+.body:lang(zh) em{font-style:normal}
+.body strong{font-weight:600;color:var(--ink)}
+.body a,.link{text-decoration:underline;text-decoration-color:var(--dot);text-underline-offset:4px;transition:text-decoration-color .25s ease}
+.body a:hover,.link:hover{text-decoration-color:var(--ink)}
+.body{overflow-wrap:break-word}
+.back{display:inline-block;margin-top:var(--row);font:italic 400 18px/var(--row) var(--serif);color:var(--muted);transition:color .25s ease}
+.back:hover{color:var(--ink)}
+.body blockquote{margin:0 0 var(--row);padding-left:20px;border-left:2px solid var(--line)}
+.body hr{border:0;border-top:1px solid var(--line);margin:var(--row) 0}
+.body img{display:block;max-width:100%;height:auto;border-radius:4px}
+.body>:last-child{margin-bottom:0}
+.more{display:flex;gap:28px;margin:0}
+
+/* Podcast: each episode opens in place */
+.ep summary{cursor:pointer;list-style:none}
+.ep summary::-webkit-details-marker{display:none}
+.ep summary:focus-visible{outline:2px solid var(--muted);outline-offset:3px;border-radius:2px}
+.ep[open] summary,.ep[open] summary .d{color:var(--ink)}
+.ep-in{padding:14px 0 36px;animation:enter .5s ease both}
+.ep audio{display:block;width:100%;height:40px;margin:0 0 24px}
+@supports (interpolate-size:allow-keywords){
+:root{interpolate-size:allow-keywords}
+.ep::details-content{block-size:0;overflow:clip;transition:block-size .4s ease,content-visibility .4s allow-discrete}
+.ep[open]::details-content{block-size:auto}}
+
+/* Page to page: the menu stays put while the text blurs out and the next page blurs in */
+@view-transition{navigation:auto}
+.menu{view-transition-name:menu}
+.vt .col{animation:none}
+::view-transition{background:var(--bg)}
+::view-transition-old(root){animation:leave .3s ease both}
+::view-transition-new(root){animation:enter .55s ease .15s both}
+::view-transition-group(menu),::view-transition-new(menu){animation:none}
+::view-transition-old(menu){display:none}
+@keyframes leave{to{opacity:0;filter:blur(4px)}}
+
+@media (max-width:767px){
+.wrap{display:block;padding:24px 22px 60px}
+.menu{width:auto;margin:0 0 36px;padding:0 0 14px;border:0;border-bottom:1px solid var(--line);text-align:left}
+.menu-in{position:static;flex-direction:row;align-items:baseline;gap:20px}
+.name{margin-right:auto}
+.page{padding:0}
+.row{padding:8px 0;align-items:baseline;gap:18px;line-height:25px}
+.row::before{display:none}.row .t{max-width:none}.row .t i{padding:0}.row .d{padding:0;font-size:14px}
+.cover{max-height:260px}}
+@media (prefers-reduced-motion:reduce){
+@view-transition{navigation:none}
+.col,.ep-in{animation:none}
+*,::details-content{transition:none!important}}

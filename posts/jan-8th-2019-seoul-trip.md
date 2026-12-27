@@ -1,0 +1,24 @@
+---
+title: Jan 8th 2019 Seoul Trip
+date: 2019-01-08
+cover: depositphotos-88793064-stock-photo-seoul.jpg
+description: It has been almost one month, I discontinued my essay. I spent 3 weeks in Hong Kong and a week in Seoul, the one month vacation cause myself to feel very guilty of myself. Seeing my girlfriend working hard everyday, day and night, sometimes ...
+---
+
+It has been almost one month, I discontinued my essay. I spent 3 weeks in Hong Kong and a week in Seoul, the one month vacation cause myself to feel very guilty of myself. Seeing my girlfriend working hard everyday, day and night, sometimes she could not even sleep but continuing her work until mid-night, while I was chilling with my friends in bars with beer. Sense of shame, guilt, and void struck me every time when I get back home alone. The senses are there, and cannot be wiped out as I could not have done anything else but to live myself a good time for myself.
+
+January 3th to January 8th, I went to Seoul with my girlfriend. Within those six days, the weather through out was freezingly cold. It usually stayed around zero or minus one degree celsius. We could not wake up on time everyday, and slept until half past ten. But on the very last day before departing back to Hong Kong, we realised it was meaningless to wake up early because none of the stores open before 10am.
+
+Why does Seoul people do not have their breakfast outside?
+
+The question struck my mind as I saw every store closed. Unlike most cities I visited, Seoul was silent in the morning. Most Hong Kong people go to restaurant for breakfast, or at least they grab a piece of bread if they were not eating at home. People in Amsterdam mostly buy bread and a cup of coffee in bakery if they wanted convenience and quick. China as of I know people wake up very early and mostly ate breakfast at home, so about 10am, it was like afternoon to other city people. But Seoul was so quiet. No people goes to restaurant for breakfast as there is not one restaurant opening. It contradicts their culture loving to eat outside and favours for efficiency so that they do not need to prepare their own meal in whatever time.
+
+By almost ten, then people rushed to offices, I think this is the normal start of working hour there. May be, I told myself, “May be because each day they dine so late that is why they wake up late and rarely spent time for breakfast in the morning."
+
+But also may be, it was because of the cold. Because of the cold temperature, people slept longer or in wake up very late in the morning. So they do not take breakfast seriously. Various idea debating at each other as I walk to the train station.
+
+I dislike the Seoul culture of how they treat their outlook. There are three simple rules (my girlfriend told me). First, it has to be expensive. Second, it has to be with good design and good brand. Third, then comes functionality. Koreans are so obsessed with their material outlook, as reflect in their culture of plastic surgery which only cares about the surface. The “dress" up their faces. They dress up their outlook. They dress up their lives. No wonder the living culture in Seoul is so stressful, people are so stranded with nice looking expectation from others. The city is a good example where the balance of private and social sphere lopsided to the latter. Especially women, I can say like all women look identical withe the same makeup which means Korean female agrees to only one common good facial makeup and that is the best. So everybody follows. The culture of, in a way, not revealing one true self and accommodate every one else\` expectation is a sad story and sad life. The days of living are meant not for themselves but for the whole society or group of people which leads to a direction of no meaning: earning money to look good and spent good. If we see society as a single entity, literally those ideologies or pursue have no meaning for the society good. There is no advancement nor happiness.
+
+Travelling abroad has always been an experience of great free thinking and brainstorming. But throughout this journey, I rarely had that feeling. Or I could say I do not have. Probably the city is so similar to Hong Kong in terms of living pace and architectures, but also in a way worse than Hong Kong. I can not have any good refreshment for my mind but thinking of so much judgements to the city and people there.
+
+But in another way, I think I am merely not good enough in creative thinking. Creative not in the way of art or paintings, but creative in having various unique insights or ideas. Successful entrepreneur always hang this on their mouth, “Travelling provides you an opportunity to learn and think of new ideas." Yet, I am confused with the question of that being the truth or me being weak in thinking creatively.
